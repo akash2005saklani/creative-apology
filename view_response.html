@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billy Ke Khat 💙</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Kalam:wght@300;400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --sky:#87CEEB; --pink:#ff8fab; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Poppins',sans-serif;
+    background:#0a0a1a; color:white;
+    min-height:100vh; padding:40px 20px 60px;
+  }
+  .stars-bg { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .star { position:absolute; background:white; border-radius:50%; animation:twinkle 3s infinite alternate; }
+  @keyframes twinkle { 0%{opacity:.2;} 100%{opacity:1;} }
+
+  .header {
+    text-align:center; position:relative; z-index:10; margin-bottom:40px;
+  }
+  .header-badge {
+    font-family:'Kalam',cursive; font-size:.85rem; letter-spacing:4px;
+    text-transform:uppercase; color:var(--pink); margin-bottom:12px;
+  }
+  .header h1 {
+    font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,3rem);
+    color:var(--sky); margin-bottom:8px;
+  }
+  .header p {
+    font-family:'Kalam',cursive; font-size:1rem; color:rgba(255,255,255,.5);
+  }
+
+  .container { max-width:700px; margin:0 auto; position:relative; z-index:10; }
+
+  .empty-state {
+    text-align:center; padding:60px 20px;
+    font-family:'Kalam',cursive; font-size:1.1rem; color:rgba(255,255,255,.4);
+  }
+  .empty-state .emoji { font-size:4rem; display:block; margin-bottom:15px; }
+
+  .response-card {
+    background:rgba(255,255,255,.05); border:1px solid rgba(135,206,235,.2);
+    border-radius:20px; padding:25px; margin-bottom:20px;
+    position:relative; overflow:hidden;
+    animation:fadeUp .5s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+  .response-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--pink),var(--sky),var(--pink));
+  }
+
+  .card-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:15px; flex-wrap:wrap; gap:8px;
+  }
+  .card-mood {
+    font-size:1.4rem;
+    background:rgba(255,255,255,.07); border-radius:50px;
+    padding:5px 15px; font-family:'Kalam',cursive; font-size:.9rem;
+    color:var(--sky);
+  }
+  .card-time {
+    font-family:'Kalam',cursive; font-size:.8rem; color:rgba(255,255,255,.3);
+  }
+
+  .card-message {
+    font-family:'Kalam',cursive; font-size:1.05rem; line-height:1.9;
+    color:rgba(255,255,255,.9); margin:12px 0;
+    white-space:pre-wrap;
+  }
+  .card-message.empty {
+    color:rgba(255,255,255,.3); font-style:italic;
+  }
+
+  .card-footer {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:15px; padding-top:15px; border-top:1px dashed rgba(255,255,255,.1);
+    flex-wrap:wrap; gap:8px;
+  }
+  .card-stickers { font-size:1.4rem; letter-spacing:4px; }
+  .card-sig {
+    font-family:'Playfair Display',serif; font-style:italic;
+    font-size:1.1rem; color:var(--pink);
+  }
+
+  .count-badge {
+    display:inline-block; background:rgba(135,206,235,.15);
+    border:1px solid rgba(135,206,235,.3); border-radius:50px;
+    padding:6px 18px; font-family:'Kalam',cursive; font-size:.85rem;
+    color:var(--sky); margin-bottom:25px;
+  }
+
+  .back-btn {
+    display:block; width:fit-content; margin:30px auto 0;
+    background:rgba(135,206,235,.1); border:1px solid rgba(135,206,235,.3);
+    border-radius:50px; padding:12px 30px; font-family:'Kalam',cursive;
+    font-size:1rem; color:var(--sky); cursor:pointer; text-decoration:none;
+    transition:all .3s; text-align:center;
+  }
+  .back-btn:hover { background:rgba(135,206,235,.25); transform:translateY(-2px); }
+
+  .refresh-btn {
+    background:rgba(255,139,171,.1); border:1px solid rgba(255,139,171,.3);
+    border-radius:50px; padding:8px 20px; font-family:'Kalam',cursive;
+    font-size:.85rem; color:var(--pink); cursor:pointer; transition:all .3s;
+    margin-left:10px;
+  }
+  .refresh-btn:hover { background:rgba(255,139,171,.25); }
+
+  .loading {
+    text-align:center; padding:40px;
+    font-family:'Kalam',cursive; color:rgba(255,255,255,.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="header-badge">💌 Private • Sirf Tere Liye</div>
+    <h1>Billy Ke Khat 💙</h1>
+    <p>Yahan woh saari baatein hain jo usne dil se likhi hain</p>
+  </div>
+
+  <div style="text-align:center; margin-bottom:20px;">
+    <span class="count-badge" id="countBadge">Loading...</span>
+    <button class="refresh-btn" onclick="loadResponses()">🔄 Refresh</button>
+  </div>
+
+  <div id="responsesList">
+    <div class="loading">💙 Khat dhoondh raha hoon...</div>
+  </div>
+
+  <a href="/" class="back-btn">← Wapas Jao</a>
+</div>
+
+<script>
+// Stars
+(function(){
+  const bg = document.getElementById('starsBg');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div'); s.className='star';
+    const sz=Math.random()*2.5+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;`;
+    bg.appendChild(s);
+  }
+})();
+
+async function loadResponses() {
+  const list = document.getElementById('responsesList');
+  const badge = document.getElementById('countBadge');
+  list.innerHTML = '<div class="loading">💙 Khat dhoondh raha hoon...</div>';
+
+  try {
+    const res = await fetch('/api/get-responses');
+    const data = await res.json();
+
+    if (!data || data.length === 0) {
+      badge.textContent = 'Abhi koi khat nahi aaya';
+      list.innerHTML = `
+        <div class="empty-state">
+          <span class="emoji">📭</span>
+          Abhi koi khat nahi aaya hai...<br>
+          <small style="opacity:.6">Billy ne jawab nahi diya abhi tak 🥺</small>
+        </div>`;
+      return;
+    }
+
+    // Show newest first
+    const sorted = [...data].reverse();
+    badge.textContent = `💌 ${data.length} khat ${data.length === 1 ? 'aaya' : 'aaye'} hain`;
+
+    list.innerHTML = '';
+    sorted.forEach((r, i) => {
+      const card = document.createElement('div');
+      card.className = 'response-card';
+      card.style.animationDelay = (i * 0.1) + 's';
+
+      const stickersHtml = r.stickers && r.stickers.length > 0
+        ? `<span class="card-stickers">${r.stickers.join(' ')}</span>`
+        : '<span style="opacity:.3;font-family:Kalam,cursive;font-size:.8rem">koi sticker nahi</span>';
+
+      const msgHtml = r.message
+        ? `<div class="card-message">${escapeHtml(r.message)}</div>`
+        : `<div class="card-message empty">(kuch nahi likha, bas dil se bheja 💙)</div>`;
+
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-mood">${r.mood || '💙 Jawab diya'}</span>
+          <span class="card-time">📅 ${r.timestamp || ''}</span>
+        </div>
+        ${msgHtml}
+        <div class="card-footer">
+          ${stickersHtml}
+          <span class="card-sig">— ${escapeHtml(r.signature || 'Billy 💙')}</span>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+
+  } catch(e) {
+    badge.textContent = 'Error loading';
+    list.innerHTML = `<div class="empty-state"><span class="emoji">😕</span>Kuch gadbad ho gayi...<br><small>Server se connect nahi ho pa raha</small></div>`;
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+loadResponses();
+</script>
+</body>
+</html>
